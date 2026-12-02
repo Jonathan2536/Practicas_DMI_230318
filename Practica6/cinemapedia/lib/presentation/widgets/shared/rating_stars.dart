@@ -1,3 +1,4 @@
+import 'package:cinemapedia/config/helpers/human_formats.dart';
 import 'package:flutter/material.dart';
 
 class RatingStars extends StatelessWidget {
@@ -31,7 +32,12 @@ class RatingStars extends StatelessWidget {
           ),
         if (showScore) ...[
           const SizedBox(width: 4),
-          Text(rating.toStringAsFixed(1)),
+          Text(
+            HumanFormats.decimal(
+              rating,
+              locale: Localizations.localeOf(context).languageCode,
+            ),
+          ),
         ],
       ],
     );

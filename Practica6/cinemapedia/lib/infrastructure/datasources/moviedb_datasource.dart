@@ -10,17 +10,20 @@ import 'package:cinemapedia/infrastructure/models/moviedb/movie_details.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
 
 class MoviedbDatasource extends MoviesDatasource {
-  final dio = Dio(
-    BaseOptions(
-      baseUrl: 'https://api.themoviedb.org/3',
-      connectTimeout: const Duration(seconds: 10),
-      receiveTimeout: const Duration(seconds: 15),
-      queryParameters: {
-        'api_key': Environment.theMovieDbKey,
-        'language': 'es-MX',
-      },
-    ),
-  );
+  final Dio dio;
+
+  MoviedbDatasource({required String language})
+    : dio = Dio(
+        BaseOptions(
+          baseUrl: 'https://api.themoviedb.org/3',
+          connectTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 15),
+          queryParameters: {
+            'api_key': Environment.theMovieDbKey,
+            'language': language,
+          },
+        ),
+      );
 
   @override
   Future<List<Movie>> getNowPlaying({int page = 1, MovieCountry? country}) =>
@@ -63,6 +66,34 @@ class MoviedbDatasource extends MoviesDatasource {
         countrySortBy: 'vote_average.desc',
         minimumVoteCount: 200,
       );
+
+  @override
+  Future<List<Movie>> getPopularSeries({int page = 1}) =>
+      _getSeries('/tv/popular', page: page);
+
+  @override
+  Future<List<Movie>> searchSeries(String query) =>
+      _getSeries('/search/tv', query: query);
+
+  Future<List<Movie>> _getSeries(
+    String endpoint, {
+    int page = 1,
+    String? query,
+  }) async {
+    final response = await dio.get(
+      endpoint,
+      queryParameters: {'page': page, 'query': ?query},
+    );
+    final results =
+        Map<String, dynamic>.from(response.data as Map)['results'] as List;
+
+    return results
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .where((series) => (series['poster_path'] as String? ?? '').isNotEmpty)
+        .map(_tvSeriesToMovie)
+        .toList();
+  }
 
   @override
   Future<Movie> getMovieById(String movieId) async {
@@ -146,6 +177,36 @@ class MoviedbDatasource extends MoviesDatasource {
       '${date.year.toString().padLeft(4, '0')}-'
       '${date.month.toString().padLeft(2, '0')}-'
       '${date.day.toString().padLeft(2, '0')}';
+
+  static Movie _tvSeriesToMovie(Map<String, dynamic> series) {
+    final firstAirDate = DateTime.tryParse(
+      series['first_air_date'] as String? ?? '',
+    );
+    final posterPath = series['poster_path'] as String? ?? '';
+    final backdropPath = series['backdrop_path'] as String? ?? '';
+
+    return Movie(
+      adult: false,
+      backdropPath: backdropPath.isEmpty
+          ? 'https://sd.keepcalms.com/i-w600/keep-calm-poster-not-found.jpg'
+          : 'https://image.tmdb.org/t/p/w500$backdropPath',
+      genreIds: (series['genre_ids'] as List? ?? const [])
+          .map((id) => id.toString())
+          .toList(),
+      id: series['id'] as int,
+      originalLanguage: series['original_language'] as String? ?? '',
+      originalTitle:
+          series['original_name'] as String? ?? series['name'] as String? ?? '',
+      overview: series['overview'] as String? ?? '',
+      popularity: (series['popularity'] as num?)?.toDouble() ?? 0,
+      posterPath: 'https://image.tmdb.org/t/p/w500$posterPath',
+      releaseDate: firstAirDate ?? DateTime(1900),
+      title: series['name'] as String? ?? '',
+      video: false,
+      voteAverage: (series['vote_average'] as num?)?.toDouble() ?? 0,
+      voteCount: series['vote_count'] as int? ?? 0,
+    );
+  }
 
   static Map<String, String> _parseCountryCertifications(dynamic data) {
     if (data is! Map) return const {};

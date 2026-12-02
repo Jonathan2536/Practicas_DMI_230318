@@ -1,4 +1,5 @@
 import 'package:cinemapedia/presentation/providers/filters/movie_country_provider.dart';
+import 'package:cinemapedia/config/localization/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,10 +14,10 @@ class Section15View extends ConsumerWidget {
     return CustomScrollView(
       slivers: [
         SliverAppBar(
-          title: const Text('Sección 15'),
+          title: Text(context.strings.section15),
           leading: Builder(
             builder: (context) => IconButton(
-              tooltip: 'Abrir menú',
+              tooltip: context.strings.openMenu,
               onPressed: () => Scaffold.of(context).openDrawer(),
               icon: const Icon(Icons.menu),
             ),
@@ -37,19 +38,19 @@ class Section15View extends ConsumerWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Sección 15',
+                    context.strings.section15,
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 8),
                   Text(
                     country == null
-                        ? 'Catálogo global'
-                        : '${country.flag} Cine de ${country.name}',
+                        ? context.strings.globalCatalog
+                        : '${country.flag} ${context.strings.countryName(country.code, country.name)}',
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'El país seleccionado se aplica al catálogo desde el menú.',
+                  Text(
+                    context.strings.section15Description,
                     textAlign: TextAlign.center,
                   ),
                 ],

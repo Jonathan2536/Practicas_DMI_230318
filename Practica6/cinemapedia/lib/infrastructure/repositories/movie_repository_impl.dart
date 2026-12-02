@@ -28,6 +28,16 @@ class MovieRepositoryImpl extends MoviesRepository {
   }
 
   @override
+  Future<List<Movie>> getPopularSeries({int page = 1}) {
+    return datasource.getPopularSeries(page: page);
+  }
+
+  @override
+  Future<List<Movie>> searchSeries(String query) {
+    return datasource.searchSeries(query);
+  }
+
+  @override
   Future<Movie> getMovieById(String movieId) {
     return datasource.getMovieById(movieId);
   }

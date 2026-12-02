@@ -16,11 +16,11 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
 
   Timer? _debounceTimer;
 
-  SearchMovieDelegate({required this.searchMovies, required this.initialMovies})
-    : super(
-        searchFieldLabel: 'Buscar películas',
-        // textInputAction: TextInputAction.done
-      );
+  SearchMovieDelegate({
+    required this.searchMovies,
+    required this.initialMovies,
+    required String searchFieldLabel,
+  }) : super(searchFieldLabel: searchFieldLabel);
 
   void clearStreams() {
     debouncedMovies.close();
@@ -64,9 +64,6 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
       },
     );
   }
-
-  // @override
-  // String get searchFieldLabel => 'Buscar película';
 
   @override
   List<Widget>? buildActions(BuildContext context) {
@@ -176,7 +173,10 @@ class _MovieItem extends StatelessWidget {
                       ),
                       const SizedBox(width: 5),
                       Text(
-                        HumanFormats.number(movie.voteAverage),
+                        HumanFormats.number(
+                          movie.voteAverage,
+                          locale: Localizations.localeOf(context).languageCode,
+                        ),
                         style: textStyles.bodyMedium!.copyWith(
                           color: Colors.yellow.shade900,
                         ),

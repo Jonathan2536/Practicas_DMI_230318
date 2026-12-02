@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:cinemapedia/domain/entities/movie_country.dart';
+import 'package:cinemapedia/config/localization/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cinemapedia/presentation/providers/providers.dart';
+import 'package:cinemapedia/presentation/providers/app_settings_provider.dart';
 import 'package:cinemapedia/presentation/widgets/widgets.dart';
 
 class HomeView extends ConsumerStatefulWidget {
@@ -72,6 +74,15 @@ class HomeViewState extends ConsumerState<HomeView> {
   @override
   Widget build(BuildContext context) {
     final selectedCountry = ref.watch(selectedMovieCountryProvider);
+    ref.listen(
+      appSettingsProvider.select((settings) => settings.languageCode),
+      (previous, next) {
+        if (previous == next) return;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) unawaited(_loadInitialMovies(country: selectedCountry));
+        });
+      },
+    );
     ref.listen(selectedMovieCountryProvider, (previous, next) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) unawaited(_loadInitialMovies(country: next));
@@ -90,14 +101,14 @@ class HomeViewState extends ConsumerState<HomeView> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'No se pudieron cargar las películas. Verifica tu conexión y que THE_MOVIEDB_KEY sea una API key v3 válida de TMDB.',
+              Text(
+                context.strings.moviesLoadError,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () => _loadInitialMovies(country: selectedCountry),
-                child: const Text('Reintentar'),
+                child: Text(context.strings.retry),
               ),
             ],
           ),
@@ -136,8 +147,8 @@ class HomeViewState extends ConsumerState<HomeView> {
                     MoviesSlideshow(movies: slideShowMovies),
                     MovieHorizontalListview(
                       movies: nowPlayingMovies,
-                      title: 'En cines',
-                      subTitle: 'Lunes 20',
+                      title: context.strings.cinemas,
+                      subTitle: context.strings.thisMonth,
                       loadNextPage: () => ref
                           .read(
                             nowPlayingMoviesProvider(selectedCountry).notifier,
@@ -146,8 +157,8 @@ class HomeViewState extends ConsumerState<HomeView> {
                     ),
                     MovieHorizontalListview(
                       movies: upcomingMovies,
-                      title: 'Próximamente',
-                      subTitle: 'En este mes',
+                      title: context.strings.upcoming,
+                      subTitle: context.strings.thisMonth,
                       loadNextPage: () => ref
                           .read(
                             upcomingMoviesProvider(selectedCountry).notifier,
@@ -156,15 +167,15 @@ class HomeViewState extends ConsumerState<HomeView> {
                     ),
                     MovieHorizontalListview(
                       movies: popularMovies,
-                      title: 'Populares',
+                      title: context.strings.popular,
                       loadNextPage: () => ref
                           .read(popularMoviesProvider(selectedCountry).notifier)
                           .loadNextPage(),
                     ),
                     MovieHorizontalListview(
                       movies: topRatedMovies,
-                      title: 'Mejor calificadas',
-                      subTitle: 'Desde siempre',
+                      title: context.strings.topRated,
+                      subTitle: context.strings.allTime,
                       loadNextPage: () => ref
                           .read(
                             topRatedMoviesProvider(selectedCountry).notifier,
@@ -183,7 +194,7 @@ class HomeViewState extends ConsumerState<HomeView> {
             right: 16,
             bottom: 16,
             child: FloatingActionButton.small(
-              tooltip: 'Volver al principio',
+              tooltip: context.strings.scrollToTop,
               onPressed: () {
                 _scrollController.animateTo(
                   0,

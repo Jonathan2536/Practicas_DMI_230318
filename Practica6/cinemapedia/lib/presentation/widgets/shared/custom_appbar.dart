@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cinemapedia/config/localization/app_strings.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
 
 import 'package:cinemapedia/presentation/delegates/search_movie_delegate.dart';
@@ -24,7 +25,7 @@ class CustomAppbar extends ConsumerWidget {
           child: Row(
             children: [
               IconButton(
-                tooltip: 'Abrir menú',
+                tooltip: context.strings.openMenu,
                 onPressed: () => Scaffold.of(context).openDrawer(),
                 icon: const Icon(Icons.menu),
               ),
@@ -42,6 +43,7 @@ class CustomAppbar extends ConsumerWidget {
                     context: context,
                     delegate: SearchMovieDelegate(
                       initialMovies: searchedMovies,
+                      searchFieldLabel: context.strings.searchMovies,
                       searchMovies: (query) => ref
                           .read(searchedMoviesProvider.notifier)
                           .searchMoviesByQuery(

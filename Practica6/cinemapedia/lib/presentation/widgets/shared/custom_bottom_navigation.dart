@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:cinemapedia/config/localization/app_strings.dart';
 
 
 class CustomBottomNavigation extends StatelessWidget {
@@ -35,18 +36,18 @@ class CustomBottomNavigation extends StatelessWidget {
       currentIndex: currentIndex,
       onTap: (value) => onItemTapped(context, value),
       elevation: 0,
-      items: const [
+      items: [
         BottomNavigationBarItem(
           icon: Icon( Icons.home_max ),
-          label: 'Inicio'
+          label: context.strings.home
         ),
         BottomNavigationBarItem(
           icon: Icon( Icons.label_outline ),
-          label: 'Categorías'
+          label: context.strings.categories
         ),
         BottomNavigationBarItem(
           icon: Icon( Icons.favorite_outline ),
-          label: 'Favoritos'
+          label: context.strings.favorites
         ),
       ]
     );

@@ -1,4 +1,5 @@
 import 'package:cinemapedia/presentation/views/views.dart';
+import 'package:cinemapedia/config/localization/app_strings.dart';
 import 'package:cinemapedia/presentation/widgets/shared/custom_bottom_navigation.dart';
 import 'package:cinemapedia/presentation/widgets/shared/cinemapedia_drawer.dart';
 import 'package:flutter/material.dart';
@@ -12,11 +13,12 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selectedIndex = pageIndex >= 0 && pageIndex <= 3 ? pageIndex : 0;
+    final selectedIndex = pageIndex >= 0 && pageIndex <= 4 ? pageIndex : 0;
     final Widget page = switch (selectedIndex) {
-      1 => const Center(child: Text('Categorías próximamente')),
+      1 => Center(child: Text(AppStrings.of(context).categoriesComingSoon)),
       2 => const FavoritesView(),
       3 => const Section15View(),
+      4 => const SeriesView(),
       _ => const HomeView(),
     };
 

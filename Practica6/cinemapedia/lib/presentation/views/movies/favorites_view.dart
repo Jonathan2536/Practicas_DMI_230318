@@ -1,4 +1,5 @@
 import 'package:cinemapedia/presentation/widgets/movies/movies_masonry.dart';
+import 'package:cinemapedia/config/localization/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cinemapedia/presentation/providers/storage/favorite_movies_provider.dart';
@@ -31,7 +32,7 @@ class _FavoritesViewState extends ConsumerState<FavoritesView> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(Icons.favorite_border, size: 100, color: colorPrimary),
-              const Text('No tienes películas favoritas'),
+              Text(context.strings.favoritesEmpty),
             ],
           ),
         ),

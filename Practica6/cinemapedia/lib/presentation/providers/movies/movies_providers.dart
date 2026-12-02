@@ -50,11 +50,15 @@ typedef MovieCallback = Future<List<Movie>> Function({
 class MoviesState {
   final List<Movie> movies;
   final bool isLoading;
+  final bool hasLoaded;
+  final bool hasMore;
   final Object? error;
 
   const MoviesState({
     this.movies = const [],
     this.isLoading = false,
+    this.hasLoaded = false,
+    this.hasMore = true,
     this.error,
   });
 }
@@ -72,9 +76,14 @@ class MoviesNotifier extends StateNotifier<MoviesState> {
   }) : super(const MoviesState());
 
   Future<void> loadNextPage() async {
-    if (state.isLoading) return;
+    if (state.isLoading || !state.hasMore) return;
 
-    state = MoviesState(movies: state.movies, isLoading: true);
+    state = MoviesState(
+      movies: state.movies,
+      isLoading: true,
+      hasLoaded: state.hasLoaded,
+      hasMore: state.hasMore,
+    );
     final nextPage = currentPage + 1;
 
     try {
@@ -83,11 +92,20 @@ class MoviesNotifier extends StateNotifier<MoviesState> {
         country: country,
       ).timeout(requestTimeout);
       currentPage = nextPage;
-      state = MoviesState(movies: [...state.movies, ...movies]);
+      state = MoviesState(
+        movies: [...state.movies, ...movies],
+        hasLoaded: true,
+        hasMore: movies.isNotEmpty,
+      );
     } catch (error, stackTrace) {
       debugPrint('Failed to load movie page $nextPage (${error.runtimeType}).');
       debugPrintStack(stackTrace: stackTrace);
-      state = MoviesState(movies: state.movies, error: error);
+      state = MoviesState(
+        movies: state.movies,
+        hasLoaded: state.hasLoaded,
+        hasMore: state.hasMore,
+        error: error,
+      );
     }
   }
 }

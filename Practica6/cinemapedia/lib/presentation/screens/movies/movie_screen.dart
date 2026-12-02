@@ -1,6 +1,7 @@
 import 'package:cinemapedia/domain/entities/actor.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
 import 'package:cinemapedia/domain/entities/movie_country.dart';
+import 'package:cinemapedia/config/localization/app_strings.dart';
 import 'package:cinemapedia/presentation/providers/actors/actors_by_movie_provider.dart';
 import 'package:cinemapedia/presentation/providers/filters/movie_country_provider.dart';
 import 'package:cinemapedia/presentation/providers/movies/movie_info_provider.dart';
@@ -37,7 +38,7 @@ class _MovieScreenState extends ConsumerState<MovieScreen> {
     final selectedCountry = ref.watch(selectedMovieCountryProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(movie?.title ?? 'Película')),
+      appBar: AppBar(title: Text(movie?.title ?? context.strings.movie)),
       body: movie == null
           ? const Center(child: CircularProgressIndicator())
           : _MovieDetails(
@@ -63,6 +64,7 @@ class _MovieDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final strings = context.strings;
 
     return SingleChildScrollView(
       child: Column(
@@ -88,7 +90,7 @@ class _MovieDetails extends StatelessWidget {
                 RatingStars(rating: movie.voteAverage),
                 const SizedBox(height: 16),
                 if (movie.productionCountries.isNotEmpty) ...[
-                  Text('País y clasificación', style: textTheme.titleMedium),
+                  Text(strings.countryAndRating, style: textTheme.titleMedium),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
@@ -99,7 +101,7 @@ class _MovieDetails extends StatelessWidget {
                           avatar: Text(MovieCountry.flagForCode(country.code)),
                           label: Text(
                             '${country.name}: '
-                            '${movie.countryCertifications[country.code]?.isNotEmpty == true ? movie.countryCertifications[country.code] : 'Sin clasificación'}',
+                            '${movie.countryCertifications[country.code]?.isNotEmpty == true ? movie.countryCertifications[country.code] : strings.noRating}',
                           ),
                         ),
                     ],
@@ -111,20 +113,21 @@ class _MovieDetails extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
-                        'No hay clasificación disponible para '
-                        '${_countryName(selectedCountryCode!)}.',
+                        strings.noCountryRating(
+                          _countryName(context, selectedCountryCode!),
+                        ),
                       ),
                     ),
                   const SizedBox(height: 16),
                 ],
                 Text(
                   movie.overview.isEmpty
-                      ? 'Sinopsis no disponible.'
+                      ? strings.synopsisUnavailable
                       : movie.overview,
                 ),
                 if (actors.isNotEmpty) ...[
                   const SizedBox(height: 24),
-                  Text('Reparto', style: textTheme.titleLarge),
+                  Text(strings.cast, style: textTheme.titleLarge),
                   const SizedBox(height: 12),
                   SizedBox(
                     height: 150,
@@ -176,9 +179,11 @@ class _MovieDetails extends StatelessWidget {
     );
   }
 
-  String _countryName(String code) {
+  String _countryName(BuildContext context, String code) {
     for (final country in MovieCountry.supported) {
-      if (country.code == code) return country.name;
+      if (country.code == code) {
+        return AppStrings.of(context).countryName(country.code, country.name);
+      }
     }
     return code;
   }

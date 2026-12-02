@@ -1,4 +1,5 @@
 import 'package:cinemapedia/config/helpers/human_formats.dart';
+import 'package:cinemapedia/config/localization/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
@@ -93,7 +94,7 @@ class _Slide extends ConsumerWidget {
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${movie.title} actualizada en favoritos'),
+            content: Text(context.strings.favoriteUpdated(movie.title)),
             duration: const Duration(seconds: 1),
           ),
         );
@@ -150,14 +151,20 @@ class _Slide extends ConsumerWidget {
                   ),
                   const SizedBox(width: 3),
                   Text(
-                    movie.voteAverage.toStringAsFixed(1),
+                    HumanFormats.decimal(
+                      movie.voteAverage,
+                      locale: Localizations.localeOf(context).languageCode,
+                    ),
                     style: textStyles.bodySmall?.copyWith(
                       color: Colors.amber.shade800,
                     ),
                   ),
                   const Spacer(),
                   Text(
-                    HumanFormats.number(movie.popularity),
+                    HumanFormats.number(
+                      movie.popularity,
+                      locale: Localizations.localeOf(context).languageCode,
+                    ),
                     style: textStyles.bodySmall,
                   ),
                 ],

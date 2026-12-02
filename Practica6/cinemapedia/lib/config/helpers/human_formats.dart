@@ -2,17 +2,14 @@ import 'package:intl/intl.dart';
 
 
 class HumanFormats {
-
-
-  static String number( double number ) {
-
-    final formattedNumber = NumberFormat.compactCurrency(
+  static String number(double number, {String locale = 'en'}) {
+    return NumberFormat.compactCurrency(
       decimalDigits: 0,
       symbol: '',
-      locale: 'en'
+      locale: locale,
     ).format(number);
-
-    return formattedNumber;
   }
 
+  static String decimal(double number, {String locale = 'en'}) =>
+      NumberFormat('0.0', locale).format(number);
 }
